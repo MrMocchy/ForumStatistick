@@ -2,6 +2,9 @@
 import Discord from "discord.js"
 import fs from "fs"
 
+function log(message:string) {
+    console.log(new Date().toLocaleString("ja-JP") + ` ` + message)
+}
 
 interface BotConfig {
     Token: string,
@@ -31,16 +34,15 @@ export class ForumStatistics {
     
     async main() {
         do {
-            console.log(new Date().toLocaleString("ja-JP"));
+            console.log();
         
             await this.wait_create_schedule();
             const statistics_data = await this.create_statistics();
             const embed = this.create_embed(statistics_data);
         
             await this.wait_send_schedule();
-            console.log("Sending ...")
             await this.send_embed(embed);
-            console.log("Sending Done")
+            log("Sending Done")
             
             await new Promise(resolve => setTimeout(resolve, 10 * 1000));
         } while (this.debugging)
@@ -50,31 +52,30 @@ export class ForumStatistics {
         if (this.debugging) return;
         
         const date_now = new Date();
-        console.log(date_now.toLocaleString("ja-JP"))
         const day_of_week_now = date_now.getDay();
         const wait_days = 6 - day_of_week_now; // send on Sat.
         const date_send = new Date(date_now.getFullYear(), date_now.getMonth(), date_now.getDate() + wait_days, 17, 55, 0, 0);
         const wait_time = (date_send.getTime() - date_now.getTime()) / 1000;
-        console.log(`Scheduled to create statistics : ${date_send.toLocaleString("ja-JP")}`)
-        console.log(`Waiting ${wait_time} seconds for the scheduled time ...`)
+        log(`Scheduled to create statistics : ${date_send.toLocaleString("ja-JP")}`)
+        log(`Waiting ${wait_time} seconds for the scheduled time ...`)
         await new Promise(resolve => setTimeout(resolve, wait_time * 1000));
-        console.log("Scheduled time has come!")
+        log(`Scheduled time has come!`);
     }
     async wait_send_schedule() {
         if (this.debugging) return;
 
         const date_now = new Date();
-        console.log(date_now.toLocaleString("ja-JP"))
+        console.log()
         const date_send = new Date(date_now.getFullYear(), date_now.getMonth(), date_now.getDate(), 18, 0, 0, 0);
         const wait_time = (date_send.getTime() - date_now.getTime()) / 1000;
-        console.log(`Scheduled to send statistics : ${date_send.toLocaleString("ja-JP")}`)
-        console.log(`Waiting ${wait_time} seconds for the scheduled time ...`)
+        log(`Scheduled to send statistics : ${date_send.toLocaleString("ja-JP")}`)
+        log(`Waiting ${wait_time} seconds for the scheduled time ...`)
         await new Promise(resolve => setTimeout(resolve, wait_time * 1000));
-        console.log("Scheduled time has come!")
+        log(`Scheduled time has come!`);
     }
 
     async get_all_messages(channel: Discord.ThreadChannel): Promise<Discord.Message[]> {
-        console.log("  Fetching all messages in " + channel.name)
+        log(`  Fetching all messages in ${channel.name}`)
         var messages: Discord.Message[] = []
         let lastMessageId = undefined
         // +1 represents the first message when the thread was created
@@ -90,7 +91,7 @@ export class ForumStatistics {
     }
 
     async create_statistics(): Promise<Record<string, Record<string, Record<string, Record<string, number>>>>>{
-        console.log("Creating statistics ...")
+        log(`Creating statistics ...`)
         const channels = this.client.channels.cache.filter(channel => this.forumChannelIds.includes(channel.id)).map(c => c) as Discord.ForumChannel[]
 
         const data: Record<string, Record<string, Record<string, Record<string, number>>>> = {}
@@ -126,7 +127,7 @@ export class ForumStatistics {
     }
 
     create_embed(data: Record<string, Record<string, Record<string, Record<string, number>>>>) {
-        console.log("Creating Embed ...")
+        log(`Creating Embed ...`)
         const embed = new Discord.EmbedBuilder()
             .setTitle("📊 Forum Statistics 📊")
             .setColor("#0000ff")
@@ -145,7 +146,8 @@ export class ForumStatistics {
         return embed
     }
 
-    async send_embed(embed:Discord.EmbedBuilder) {
+    async send_embed(embed: Discord.EmbedBuilder) {
+        log(`Sending Embed ...`)
         const channel = await this.client.channels.cache.get(this.botchannelId) as Discord.BaseGuildTextChannel
         const content = fs.readFileSync("./MessageContent.txt").toString();
         const message = {content:content, embeds: [embed] }

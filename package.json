@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "main": "ts-node src/main.ts"
+    "main": "ts-node src/main.ts",
+    "ForumStatistics": "ts-node src/main.ts"
   },
   "dependencies": {
     "@types/node": "^24.2.1",
