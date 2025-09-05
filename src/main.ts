@@ -11,6 +11,6 @@ if (!debug && process.argv[2] != undefined) {
 console.log("Debug Mode : " + (debug ? "ON" : "OFF"));
 
 new ForumStatistics(
-    config.PrivateBot
+    config.Echan
 ).run(debug)
 

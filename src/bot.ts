@@ -44,8 +44,8 @@ export class ForumStatistics {
             await this.send_embed(embed);
             log("Sending Done")
             
-            await new Promise(resolve => setTimeout(resolve, 10 * 1000));
-        } while (this.debugging)
+            await new Promise(resolve => setTimeout(resolve, 24 * 60 * 60 * 1000));
+        } while (! this.debugging)
     }
     
     async wait_create_schedule() {
@@ -149,7 +149,9 @@ export class ForumStatistics {
     async send_embed(embed: Discord.EmbedBuilder) {
         log(`Sending Embed ...`)
         const channel = await this.client.channels.cache.get(this.botchannelId) as Discord.BaseGuildTextChannel
-        const content = fs.readFileSync("./MessageContent.txt").toString();
+        const messageFile = "./MessageContent.txt";
+        const content = fs.readFileSync(messageFile).toString();
+        fs.writeFileSync(messageFile, "");
         const message = {content:content, embeds: [embed] }
         if (this.debugging) {
             // console.dir(message, { depth: null });
